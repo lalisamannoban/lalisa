@@ -1,0 +1,58 @@
+**/.vscode/
+*.a
+
+# Compiled binaries
+*.o
+*.obj
+*.axf
+*.elf
+*.hex
+*.bin
+*.map
+*.out
+# Keil MDK generated build files
+*.crf
+*.d
+*.dep
+*.i
+*.lnp
+*.lst
+*.plg
+*.build_log.htm
+# Keil MDK output directories
+Objects/
+Listings/
+**/Objects/
+**/Listings/
+
+# Trash
+*.bak
+*.orig
+*.tmp
+*.~*
+Thumbs.db
+thumbs.db
+# Backup files
+Backup*
+# Firmware build logs and flash images
+/build/
+# Local knowledge graph cache
+/graphify-out/
+# Local vendor installers & archives
+/SetupMoman*.exe
+/vci-v4-*.zip
+/VCI V4.*/
+# Keil / EIDE / J-Link local caches and packs
+**/MDK-ARM/ELDE/
+**/MDK-ARM/.cmsis/
+**/MDK-ARM/DebugConfig/
+**/MDK-ARM/*.uvguix.*
+**/MDK-ARM/JLinkLog.txt
+*.Bak
+*.iex
+*.htm
+*.fed
+# Historical V4.0 test binaries in output/
+/output/XYZJog*/
+/output/YZJog*/
+/output/YZMotorTest/

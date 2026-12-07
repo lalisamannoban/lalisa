@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>扶桑拧盖机械臂 · 整机接线图</title>
+<style>
+  body { margin: 0; padding: 12px; background: #e5e7eb; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+  .bar { display: flex; gap: 8px; margin-bottom: 8px; }
+  .bar button { padding: 6px 14px; border: 1px solid #94a3b8; background: #fff; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .wrap { background: #fff; border-radius: 10px; overflow: auto; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  svg { display: block; min-width: 1300px; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="dl">下载 SVG</button>
+  <button onclick="window.print()">打印</button>
+</div>
+<div class="wrap"><svg id="d" viewBox="0 0 1740 1080" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('d');
+const C = { v24:'#d32f2f', gnd:'#222222', canh:'#d4a000', canl:'#2e7d32', a:'#1565c0', b:'#ef6c00', sig:'#7b1fa2', v5:'#c2185b', bundle:'#6b7280' };
+
+function E(tag, a, parent = svg) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; }
+function T(x, y, s, o = {}) {
+  const e = E('text', { x, y, 'font-size': o.size || 12, fill: o.fill || '#1f2937', 'text-anchor': o.anchor || 'start',
+    'font-weight': o.bold ? '700' : '400', 'dominant-baseline': 'middle', 'font-family': '"Microsoft YaHei","PingFang SC",sans-serif' });
+  e.textContent = s; return e;
+}
+function R(x, y, w, h, o = {}) { return E('rect', { x, y, width: w, height: h, rx: o.rx ?? 6, fill: o.fill || '#fff', stroke: o.stroke || '#94a3b8', 'stroke-width': o.sw || 1.2, 'stroke-dasharray': o.dash || 'none' }); }
+function P(x, y, o = {}) { E('circle', { cx: x, cy: y, r: 4, fill: '#fff', stroke: o.stroke || '#334155', 'stroke-width': 1.6 }); }
+function DOT(x, y, c) { E('circle', { cx: x, cy: y, r: 4, fill: c }); }
+function W(pts, color, o = {}) {
+  E('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: color, 'stroke-width': o.w || 2.4,
+    'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': o.dash || 'none' });
+}
+function H(x1, x2, y, color, o) { W([[x1, y], [x2, y]], color, o); }
+
+// 板上插座：side 'L' 引脚在左边沿，'R' 在右边沿
+function conn(x, w, name, pins, side, o = {}) {
+  const ys = pins.map(p => p[0]); const top = Math.min(...ys) - 14, bot = Math.max(...ys) + 14;
+  const g = o.grey;
+  R(x, top, w, bot - top, { fill: g ? '#f8fafc' : '#eef6ff', stroke: g ? '#cbd5e1' : '#60a5fa', rx: 4, dash: g ? '4 3' : 'none' });
+  T(side === 'L' ? x + 4 : x + w - 4, top - 9, name, { size: 11.5, bold: true, anchor: side === 'L' ? 'start' : 'end', fill: g ? '#94a3b8' : '#1d4ed8' });
+  pins.forEach(([y, label]) => {
+    const px = side === 'L' ? x : x + w;
+    P(px, y, { stroke: g ? '#94a3b8' : '#334155' });
+    T(side === 'L' ? x + 12 : x + w - 12, y, label, { size: 11.5, anchor: side === 'L' ? 'start' : 'end', fill: g ? '#94a3b8' : '#1f2937' });
+  });
+}
+// 外部设备
+function dev(x, y, w, h) { R(x, y, w, h, { fill: '#fff7ed', stroke: '#fb923c', rx: 8, sw: 1.4 }); }
+function term(x, y, label, side) { P(x, y); T(side === 'R' ? x - 10 : x + 10, y, label, { size: 11.5, anchor: side === 'R' ? 'end' : 'start' }); }
+
+// ---------- 标题 ----------
+T(60, 36, '扶桑拧盖机械臂 · 整机接线图', { size: 20, bold: true });
+T(1700, 36, '依据 PcbDoc 焊盘网表 + 固件配置整理　|　方形焊盘 = 1 脚', { size: 12, anchor: 'end', fill: '#64748b' });
+
+// ---------- 两块板 ----------
+R(420, 92, 380, 808, { fill: '#f8fbff', stroke: '#2563eb', sw: 2, rx: 10 });
+T(610, 78, '总控板 FS02-00-010', { size: 15, bold: true, anchor: 'middle', fill: '#1e3a8a' });
+R(1000, 92, 360, 808, { fill: '#f8fbff', stroke: '#2563eb', sw: 2, rx: 10 });
+T(1180, 78, '分控板 FS02-01-021', { size: 15, bold: true, anchor: 'middle', fill: '#1e3a8a' });
+
+// 总控板插座
+conn(420, 150, 'P101 · VH3.96-4P', [[140, '1  +24V 输入'], [170, '2  GND'], [200, '3  CAN1_L'], [230, '4  CAN1_H']], 'L');
+conn(420, 150, 'P301 · ZH1.5-2P', [[470, '1  RS485 B−'], [500, '2  RS485 A+']], 'L');
+conn(420, 150, 'P302 · ZH1.5-4P', [[620, '1  +24V'], [645, '2  GND'], [670, '3  RS485 B−'], [695, '4  RS485 A+']], 'L');
+conn(420, 150, 'P201 · FPC-5P', [[760, '1  DIN (PA6)'], [785, '2  GND'], [810, '3  GND'], [835, '4  +5V'], [860, '5  +5V']], 'L');
+conn(650, 150, 'P102 · VH3.96-4P', [[140, '+24V 输出  1'], [170, 'GND  2'], [200, 'CAN2_L  3'], [230, 'CAN2_H  4']], 'R');
+conn(650, 150, 'P207 · 预留（固件未用）', [[330, '+24V  1'], [355, '输入→PA5  2'], [380, 'GND  3']], 'R', { grey: true });
+R(620, 460, 170, 80, { fill: '#f1f5f9', stroke: '#cbd5e1', rx: 6 });
+T(632, 480, 'USB-C（U306）', { size: 12, bold: true, fill: '#475569' });
+T(632, 500, '仅调试：CH340 串口', { size: 11, fill: '#64748b' });
+T(632, 518, 'SWD 走 SBU 脚', { size: 11, fill: '#64748b' });
+R(620, 580, 170, 100, { fill: '#f1f5f9', stroke: '#cbd5e1', rx: 6 });
+T(632, 600, 'F101 2A 保险', { size: 12, bold: true, fill: '#475569' });
+T(632, 620, 'P101-1 ⇄ P102-1 直通', { size: 11, fill: '#64748b' });
+T(632, 638, '本板经 F101 取电', { size: 11, fill: '#64748b' });
+T(632, 656, 'CAN1/CAN2 板载终端', { size: 11, fill: '#64748b' });
+
+// 分控板插座
+conn(1000, 150, 'P101 · VH3.96-4P', [[140, '1  +24V 输入'], [170, '2  GND'], [200, '3  CAN2_L'], [230, '4  CAN2_H']], 'L');
+conn(1000, 150, 'P305 · CAN1 调试（可不接）', [[330, '1  CAN1_H'], [355, '2  CAN1_L']], 'L', { grey: true });
+conn(1000, 150, 'P301 · 夹爪485调试（可不接）', [[430, '1  RS485 B−'], [455, '2  RS485 A+']], 'L', { grey: true });
+conn(1000, 150, 'P201 · ZH1.5-3P（Y 原点）', [[620, '1  +24V'], [645, '2  SW1 (PB15)'], [670, '3  GND']], 'L');
+conn(1000, 150, 'P202 · ZH1.5-3P（Z 原点）', [[760, '1  +24V'], [785, '2  SW2 (PB14)'], [810, '3  GND']], 'L');
+conn(1210, 150, 'P302 · VH3.96-4P', [[140, 'RS485 A+  1'], [165, 'RS485 B−  2'], [190, 'GND  3'], [215, '+24V  4']], 'R');
+conn(1210, 150, 'P303 · ZH1.5-4P（Y 编码器）', [[290, '+24V  1'], [315, 'GND  2'], [340, 'RS485 B−  3'], [365, 'RS485 A+  4']], 'R');
+conn(1210, 150, 'P304 · ZH1.5-4P（Z 编码器）', [[440, '+24V  1'], [465, 'GND  2'], [490, 'RS485 B−  3'], [515, 'RS485 A+  4']], 'R');
+T(1180, 556, 'P305 / P402 / P406 同属 CAN1 冯哈勃总线（板载 120Ω）', { size: 11, anchor: 'middle', fill: '#64748b' });
+
+// 冯哈勃驱动两组
+function drive(y, name, pA, pB, pPh, pHall, fuse) {
+  R(1165, y, 195, 140, { fill: '#f0fdf4', stroke: '#22c55e', rx: 6, sw: 1.4 });
+  T(1175, y + 17, name, { size: 12, bold: true, fill: '#166534' });
+  T(1175, y + 37, pA + '：1 CAN_H　2 CAN_L', { size: 11 });
+  T(1175, y + 53, '　　 6 +24V(' + fuse + ')　7 GND', { size: 11 });
+  T(1175, y + 69, pB + '：转接到下面两座', { size: 11, fill: '#475569' });
+  P(1360, y + 90); T(1348, y + 90, pPh + ' · 相线 3P', { size: 11.5, anchor: 'end' });
+  P(1360, y + 120); T(1348, y + 120, pHall + ' · 霍尔 5P', { size: 11.5, anchor: 'end' });
+}
+drive(575, '驱动 A · 插 P401 + P402', 'P402', 'P401', 'P404', 'P403', 'F401 2A');
+drive(735, '驱动 B · 插 P405 + P406', 'P406', 'P405', 'P408', 'P407', 'F402 2A');
+
+// ---------- 左侧设备 ----------
+// 24V 电源
+dev(60, 100, 240, 90);
+T(72, 116, '24V DC 电源', { size: 13, bold: true });
+term(300, 140, '+24V', 'R'); term(300, 170, '0V', 'R');
+P(60, 140); P(60, 170);
+// 上位机
+dev(60, 230, 240, 90);
+T(72, 246, '上位机 / USB-CAN', { size: 13, bold: true });
+T(72, 272, '500 kbit/s · 节点 1', { size: 11, fill: '#64748b' });
+T(72, 290, '本端需 120Ω 终端', { size: 11, fill: '#64748b' });
+term(300, 260, 'CAN_L', 'R'); term(300, 290, 'CAN_H', 'R');
+// 雷赛 X 轴
+dev(60, 350, 240, 220);
+term(60, 380, 'IN-3 GND', 'L'); term(60, 410, 'DC−', 'L'); term(60, 440, 'DC+', 'L');
+term(300, 470, 'IN-2 RS485−', 'R'); term(300, 500, 'IN-1 RS485+', 'R');
+T(72, 525, '雷赛 iSV2-RS6020-V24', { size: 13, bold: true });
+T(72, 543, 'X 轴 · 站号 1 · 57600', { size: 11, fill: '#64748b' });
+T(72, 560, 'IN-4 / OUT / RB± 不接', { size: 11, fill: '#94a3b8' });
+// X 编码器
+dev(60, 600, 240, 110);
+T(72, 630, 'X 轴编码器', { size: 13, bold: true });
+T(72, 652, 'RS485 · 站号 1', { size: 11, fill: '#64748b' });
+T(72, 670, '115200', { size: 11, fill: '#64748b' });
+term(300, 620, '+24V', 'R'); term(300, 645, 'GND', 'R'); term(300, 670, 'B−', 'R'); term(300, 695, 'A+', 'R');
+// 灯带
+dev(60, 740, 240, 135);
+T(72, 775, 'WS2812 灯带', { size: 13, bold: true });
+T(72, 795, '22 颗 · 5V（板载 K7805 1A）', { size: 11, fill: '#64748b' });
+T(72, 813, '勿设全亮白光', { size: 11, fill: '#94a3b8' });
+term(300, 760, 'DIN', 'R'); term(300, 785, 'GND', 'R'); term(300, 810, 'GND', 'R'); term(300, 835, '+5V', 'R'); term(300, 860, '+5V', 'R');
+
+// ---------- 中间传感器 ----------
+dev(830, 585, 130, 115);
+T(840, 600, 'Y 原点传感器', { size: 12, bold: true });
+term(960, 620, '+24V', 'R'); term(960, 645, 'OUT', 'R'); term(960, 670, '0V', 'R');
+T(840, 688, '24V 三线', { size: 11, fill: '#64748b' });
+dev(830, 725, 130, 115);
+T(840, 740, 'Z 原点传感器', { size: 12, bold: true });
+term(960, 760, '+24V', 'R'); term(960, 785, 'OUT', 'R'); term(960, 810, '0V', 'R');
+T(840, 828, '24V 三线', { size: 11, fill: '#64748b' });
+
+// ---------- 右侧设备 ----------
+dev(1440, 115, 260, 125);
+term(1440, 140, 'RS485 A+', 'L'); term(1440, 165, 'RS485 B−', 'L'); term(1440, 190, 'GND', 'L'); term(1440, 215, '+24V', 'L');
+T(1690, 150, '慧灵夹爪（带旋转）', { size: 13, bold: true, anchor: 'end' });
+T(1690, 172, 'USART3 · 115200', { size: 11, fill: '#64748b', anchor: 'end' });
+dev(1440, 270, 260, 115);
+term(1440, 290, '+24V', 'L'); term(1440, 315, 'GND', 'L'); term(1440, 340, 'B−', 'L'); term(1440, 365, 'A+', 'L');
+T(1690, 310, 'Y 轴编码器', { size: 13, bold: true, anchor: 'end' });
+T(1690, 332, 'USART2 · Modbus', { size: 11, fill: '#64748b', anchor: 'end' });
+dev(1440, 420, 260, 115);
+term(1440, 440, '+24V', 'L'); term(1440, 465, 'GND', 'L'); term(1440, 490, 'B−', 'L'); term(1440, 515, 'A+', 'L');
+T(1690, 460, 'Z 轴编码器', { size: 13, bold: true, anchor: 'end' });
+T(1690, 482, 'USART6 · Modbus', { size: 11, fill: '#64748b', anchor: 'end' });
+dev(1440, 640, 260, 85);
+term(1440, 665, '相线 3 芯', 'L'); term(1440, 695, '霍尔 5 芯', 'L');
+T(1690, 668, '冯哈勃电机 A', { size: 13, bold: true, anchor: 'end' });
+T(1690, 690, '必须配驱动 A', { size: 11, fill: '#64748b', anchor: 'end' });
+dev(1440, 800, 260, 85);
+term(1440, 825, '相线 3 芯', 'L'); term(1440, 855, '霍尔 5 芯', 'L');
+T(1690, 828, '冯哈勃电机 B', { size: 13, bold: true, anchor: 'end' });
+T(1690, 850, '必须配驱动 B', { size: 11, fill: '#64748b', anchor: 'end' });
+
+// ---------- 连线 ----------
+// 电源 → 总控 P101
+H(300, 420, 140, C.v24); H(300, 420, 170, C.gnd);
+// 上位机 → P101
+W([[300, 260], [360, 260], [360, 200], [420, 200]], C.canl);
+W([[300, 290], [390, 290], [390, 230], [420, 230]], C.canh);
+// 电源 → 雷赛 DC
+W([[60, 140], [25, 140], [25, 440], [60, 440]], C.v24);
+W([[60, 170], [42, 170], [42, 410], [60, 410]], C.gnd);
+W([[42, 380], [60, 380]], C.gnd); DOT(42, 380, C.gnd);
+// 雷赛 485 → P301
+H(300, 420, 470, C.b); H(300, 420, 500, C.a);
+// X 编码器 → P302
+H(300, 420, 620, C.v24); H(300, 420, 645, C.gnd); H(300, 420, 670, C.b); H(300, 420, 695, C.a);
+// 灯带 → P201
+H(300, 420, 760, C.sig); H(300, 420, 785, C.gnd); H(300, 420, 810, C.gnd); H(300, 420, 835, C.v5); H(300, 420, 860, C.v5);
+// 板间
+H(800, 1000, 140, C.v24); H(800, 1000, 170, C.gnd); H(800, 1000, 200, C.canl); H(800, 1000, 230, C.canh);
+T(900, 116, 'VH3.96-4P 线 · 1:1 直连', { size: 11, anchor: 'middle', fill: '#475569' });
+// 传感器
+H(960, 1000, 620, C.v24); H(960, 1000, 645, C.sig); H(960, 1000, 670, C.gnd);
+H(960, 1000, 760, C.v24); H(960, 1000, 785, C.sig); H(960, 1000, 810, C.gnd);
+// 右侧
+H(1360, 1440, 140, C.a); H(1360, 1440, 165, C.b); H(1360, 1440, 190, C.gnd); H(1360, 1440, 215, C.v24);
+H(1360, 1440, 290, C.v24); H(1360, 1440, 315, C.gnd); H(1360, 1440, 340, C.b); H(1360, 1440, 365, C.a);
+H(1360, 1440, 440, C.v24); H(1360, 1440, 465, C.gnd); H(1360, 1440, 490, C.b); H(1360, 1440, 515, C.a);
+[665, 695, 825, 855].forEach(y => H(1360, 1440, y, C.bundle, { w: 6 }));
+
+// ---------- 图例 ----------
+const leg = [['+24V', C.v24], ['GND / 0V', C.gnd], ['CAN_H', C.canh], ['CAN_L', C.canl], ['RS485 A+', C.a], ['RS485 B−', C.b], ['信号 / DIN', C.sig], ['+5V', C.v5], ['多芯线束', C.bundle, 6]];
+leg.forEach(([n, c, w], i) => { const x = 60 + i * 150; H(x, x + 36, 935, c, { w: w || 3 }); T(x + 44, 935, n, { size: 12 }); });
+R(1410, 925, 30, 20, { fill: '#f8fafc', stroke: '#cbd5e1', rx: 3, dash: '4 3' }); T(1448, 935, '虚线框 = 调试口 / 预留，可不接', { size: 12, fill: '#64748b' });
+
+// ---------- 注意事项 ----------
+const notes = [
+  '① 全系统只用 24V：分控板 IB2405 为 24V 固定输入；雷赛 DC+/DC− 单独从电源拉线，0V 与板卡共地。',
+  '② RS485 最易接反：ZH1.5-2P 插座 1=B−、2=A+；分控板 P302 是 1=A+、2=B−。一律 A+ 接 A+、B− 接 B−。',
+  '③ Y/Z 由冯哈勃驱动的 CANopen 节点号决定（Y=2，Z=1）；编码器与原点传感器由固件固定：Y = P303 + P201，Z = P304 + P202。',
+  '④ 分控板所有负载都经其 F101（2A）；断电时量 CAN_H–CAN_L 应约 60Ω。电机相线 / 霍尔为 1:1 转接，线序以电机线标签为准。'
+];
+notes.forEach((s, i) => T(60, 978 + i * 23, s, { size: 12.5, fill: '#334155' }));
+
+// 下载
+document.getElementById('dl').onclick = () => {
+  const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '扶桑拧盖机械臂_接线图.svg'; a.click();
+};
+</script>
+</body>
+</html>

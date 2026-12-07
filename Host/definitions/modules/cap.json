@@ -1,0 +1,10 @@
+{
+  "title": "同步锁盖",
+  "steps": [
+    {"id": "sync_cap_press", "type": "parallel", "title": "Z 轴下压并顺时针旋转", "actions": [
+      {"id": "lower_z", "title": "Z 轴下压 15 mm", "type": "move_rel", "axis": "z", "delta_mm": 15, "speed_rpm": 800},
+      {"id": "screw", "title": "夹爪顺时针旋转 720°", "type": "grip_rotate_rel", "angle_deg": 720, "speed_dps": 360, "current_a": 1.2}
+    ]},
+    {"id": "open_grip", "type": "grip_clamp", "title": "释放瓶盖", "distance_mm": 20, "speed_mm_s": 10, "current_a": 0.3}
+  ]
+}

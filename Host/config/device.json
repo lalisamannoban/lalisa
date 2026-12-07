@@ -1,0 +1,20 @@
+{
+  "axes": {
+    "x": {"min_mm": 0, "max_mm": 2000, "scale_num": 1000, "scale_den": 1, "direction": -1, "speed_rpm": 600, "home_rpm": 200, "switch_polarity": 0},
+    "y": {"min_mm": 0, "max_mm": 450, "scale_num": 245, "scale_den": 4, "direction": -1, "speed_rpm": 1000, "home_rpm": 300, "switch_polarity": 1},
+    "z": {"min_mm": 0, "max_mm": 230, "scale_num": 1380, "scale_den": 1, "direction": 1, "speed_rpm": 3000, "home_rpm": 1000, "switch_polarity": 0}
+  },
+  "grip": {
+    "min_mm": 0, "max_mm": 20,
+    "clamp_speed_min_mm_s": 1, "clamp_speed_max_mm_s": 100,
+    "clamp_current_min_a": 0.15, "clamp_current_max_a": 0.5,
+    "rotation_abs_max_deg": 3600000, "rotation_rel_max_deg": 36000,
+    "rotation_speed_max_dps": 1080, "rotation_current_min_a": 0.6, "rotation_current_max_a": 2
+  },
+  "can": {
+    "interface": "can0", "board": 1, "bitrate": 500000,
+    "device_type": 4, "device_index": 0, "channel": 0,
+    "dll_path": "../bridge/ControlCAN.dll", "bridge_path": "../bridge/ControlCanBridge.exe",
+    "handshake_timeout_s": 2, "reply_timeout_s": 2, "motion_timeout_s": 60, "retry_interval_s": 0.25
+  }
+}

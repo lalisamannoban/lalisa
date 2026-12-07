@@ -1,0 +1,5 @@
+{
+  "protocols": [
+    {"id":"capping_demo","title":"双工位拧盖示例","workflow":"capping_demo","description":"三轴回零并在两个工位演示 Z 轴与夹爪并行开盖和锁盖。"}
+  ]
+}

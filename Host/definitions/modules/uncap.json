@@ -1,0 +1,10 @@
+{
+  "title": "同步开盖",
+  "steps": [
+    {"id": "clamp", "type": "grip_clamp", "title": "夹紧瓶盖", "distance_mm": 7.5, "speed_mm_s": 10, "current_a": 0.3},
+    {"id": "sync_uncap_lift", "type": "parallel", "title": "Z 轴上移并逆时针旋转", "actions": [
+      {"id": "lift_z", "title": "Z 轴上移 15 mm", "type": "move_rel", "axis": "z", "delta_mm": -15, "speed_rpm": 800},
+      {"id": "unscrew", "title": "夹爪逆时针旋转 720°", "type": "grip_rotate_rel", "angle_deg": -720, "speed_dps": 360, "current_a": 1.2}
+    ]}
+  ]
+}

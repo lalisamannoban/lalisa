@@ -1,0 +1,15 @@
+{
+  "title": "单工位开盖和锁盖",
+  "steps": [
+    {"id": "retract_before", "ref": "safe_retract"},
+    {"id": "xy", "type": "parallel", "title": "移动至工位 XY", "actions": [
+      {"id": "x", "title": "X 轴到工位", "type": "move_abs", "axis": "x", "target_mm": "${station}", "speed_rpm": 400},
+      {"id": "y", "title": "Y 轴到工位", "type": "move_abs", "axis": "y", "target_mm": "${station}", "speed_rpm": 600}
+    ]},
+    {"id": "approach", "type": "move_abs", "axis": "z", "title": "Z 轴到取盖高度", "target_mm": "${station}", "speed_rpm": 800},
+    {"id": "uncap", "ref": "uncap"},
+    {"id": "settle", "type": "wait", "title": "等待瓶盖稳定", "seconds": 0.1},
+    {"id": "cap", "ref": "cap"},
+    {"id": "retract_after", "ref": "safe_retract"}
+  ]
+}

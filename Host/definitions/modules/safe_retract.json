@@ -1,0 +1,6 @@
+{
+  "title": "Z 轴退至安全高度",
+  "steps": [
+    {"id":"retract","type":"move_abs","axis":"z","title":"退至安全高度","target_mm":"point.safe_z","speed_rpm":800}
+  ]
+}

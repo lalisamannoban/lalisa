@@ -1,0 +1,5 @@
+__pycache__/
+.state/
+.simulation/
+bridge/ControlCanBridge.exe
+bridge/ControlCAN.dll

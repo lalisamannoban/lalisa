@@ -1,0 +1,11 @@
+{
+  "title": "三轴寻零并初始化夹爪",
+  "steps": [
+    {"id":"home_z","type":"home","axis":"z","title":"Z 轴传感器寻零"},
+    {"id":"home_xy_and_grip","type":"parallel","title":"X、Y 寻零及夹爪初始化","actions":[
+      {"id":"home_x","type":"home","axis":"x"},
+      {"id":"home_y","type":"home","axis":"y"},
+      {"id":"init_grip","type":"grip_init"}
+    ]}
+  ]
+}

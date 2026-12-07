@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>扶桑机械臂 · 控制台</title>
+  <link rel="stylesheet" href="/panel.css">
+  <script defer src="/panel.js"></script>
+</head>
+<body>
+<header class="top">
+  <div><h1>扶桑机械臂</h1><span class="sub">工艺与设备控制台</span></div>
+  <div class="connection">
+    <span id="connection" class="badge">未连接</span>
+    <label class="mode-toggle"><input type="checkbox" id="yz-only">仅调 Y/Z</label>
+    <label>CAN 后端 <select id="backend"><option value="simulate">离线仿真</option><option value="controlcan">USBCAN</option><option value="socketcan">SocketCAN</option></select></label>
+    <button id="connect" class="primary">连接</button><button id="disconnect" data-connected>断开</button>
+  </div>
+</header>
+<main>
+  <section class="status-bar" aria-label="设备状态">
+    <div class="status-cell"><span>总控板</span><strong id="master" class="badge">离线</strong></div>
+    <div class="status-cell"><span>分控板</span><strong id="slave" class="badge">离线</strong></div>
+    <div class="status-cell"><span>运行状态</span><strong id="device-state">—</strong></div>
+    <div class="status-cell"><span>原点开关</span><div id="switches" class="switches"></div></div>
+    <div class="emergency"><button class="danger" id="stop" data-connected>急停 STOP</button><button id="recover" data-connected>恢复 RECOVER</button></div>
+  </section>
+  <p id="message" role="status" aria-live="polite">连接设备后可执行手动操作。工艺预览可离线查看。</p>
+
+  <div class="columns">
+    <div class="column">
+      <section class="card">
+        <h2>三轴手动控制</h2>
+        <div id="axes"></div>
+      </section>
+      <section class="card">
+        <h2>WS2812 灯带</h2>
+        <div class="led-presets" id="presets"></div>
+        <form id="led">
+          <div class="inputs">
+            <label>R<input name="r" type="number" min="0" max="255" value="0" required></label>
+            <label>G<input name="g" type="number" min="0" max="255" value="45" required></label>
+            <label>B<input name="b" type="number" min="0" max="255" value="85" required></label>
+            <label>范围<select name="mode"><option value="0">全灯带</option><option value="1">单颗</option></select></label>
+            <label>编号<input name="index" type="number" min="0" max="21" value="0" required></label>
+          </div>
+          <div class="actions"><button class="primary" data-connected>应用灯色</button><small>每个颜色分量最高输出 85</small></div>
+        </form>
+      </section>
+    </div>
+    <div class="column">
+      <section class="card" id="gripper-card">
+        <h2>慧灵旋转夹爪</h2>
+        <p id="grip-state" class="readout">初始化 — · 夹持 — · 旋转 —</p>
+        <div class="actions">
+          <button data-command="grip_init" data-connected>初始化</button>
+          <button data-command="grip_get_state" data-connected>读取状态</button>
+          <button data-command="grip_get_angle" data-connected>读取角度</button>
+          <label class="inline"><input type="checkbox" id="stall-stop" checked data-connected>堵转停转</label>
+        </div>
+        <form id="clamp">
+          <h3>夹持</h3>
+          <div class="inputs">
+            <label>距离 mm<input name="distance_mm" type="number" min="0" max="20" step="0.01" value="10" required></label>
+            <label>速度 mm/s<input name="speed_mm_s" type="number" min="0" max="100" step="0.1" value="10" required></label>
+            <label>电流 A<input name="current_a" type="number" min="0" max=".5" step=".001" value=".3" required></label>
+          </div>
+          <button class="primary" data-connected>执行夹持</button>
+        </form>
+        <form id="rotate">
+          <h3>旋转</h3>
+          <div class="inputs">
+            <label>角度 °<input name="angle_deg" type="number" step="0.1" value="90" required></label>
+            <label>速度 °/s<input name="speed_dps" type="number" min="0" max="1080" value="360" required></label>
+            <label>电流 A<input name="current_a" type="number" min="0" max="2" step=".01" value="1.2" required></label>
+          </div>
+          <div class="actions"><button name="rotation" value="abs" data-connected>绝对旋转</button><button name="rotation" value="rel" data-connected>相对旋转</button></div>
+        </form>
+        <details><summary>夹爪参数</summary>
+          <form id="grip-params">
+            <div class="inputs"><label>参数 ID<input name="param_id" type="number" min="1" max="10" value="5" required></label><label>线缆值<input name="value" type="number" value="1" required></label></div>
+            <div class="actions"><button name="operation" value="get" data-connected>读取</button><button name="operation" value="set" data-connected>写入</button></div>
+          </form>
+        </details>
+      </section>
+      <section class="card">
+        <h2>工艺与点位</h2>
+        <label>工艺<select id="workflow"></select></label>
+        <div class="actions wrap">
+          <button id="preview">Dry-Run</button><button id="preflight" data-connected>预检</button><button id="run" class="primary" data-connected>运行</button>
+          <button id="pause" data-connected>暂停</button><button id="resume" data-connected>续跑</button><button id="flow-stop" data-connected>停止</button>
+        </div>
+        <p id="workflow-state" class="readout">空闲</p>
+        <pre id="plan" hidden></pre>
+        <form id="teach">
+          <div class="inputs"><label>点位名<input name="name" pattern="[A-Za-z0-9_][A-Za-z0-9_\-]{0,79}" placeholder="例如 station_test" required></label></div>
+          <button data-connected>读取三轴并保存点位</button>
+        </form>
+        <details><summary>点位表</summary><table><thead><tr><th>名称</th><th>X mm</th><th>Y mm</th><th>Z mm</th></tr></thead><tbody id="points"></tbody></table></details>
+      </section>
+    </div>
+  </div>
+  <section class="card event-card"><h2>运行日志</h2><ol id="events" aria-label="运行日志"></ol></section>
+</main>
+<template id="axis-template">
+  <article class="axis">
+    <div class="axis-heading"><h3 class="axis-name"></h3><output class="position">— mm</output><span class="badge homed">未回零</span></div>
+    <div class="actions wrap">
+      <button data-axis-action="home">传感器寻零</button><button data-axis-action="driver-home">驱动回零</button>
+      <button data-axis-action="set_zero">当前设零</button><button data-axis-action="get_pos">读位置</button>
+      <button data-axis-action="stop-axis" class="warn">停本轴</button>
+    </div>
+    <div class="axis-moves">
+      <label>相对步长 mm<input name="step" type="number" min=".001" step=".001" value="1" required></label>
+      <button data-axis-action="jog-minus" aria-label="负向点动">−</button><button data-axis-action="jog-plus" aria-label="正向点动">+</button>
+      <label>绝对坐标 mm<input name="target" type="number" min="0" step=".001" value="0" required></label>
+      <label>转速 rpm<input name="speed" type="number" min="0" step="1" value="0" required></label>
+      <button class="primary" data-axis-action="move_abs">定位</button>
+    </div>
+    <details><summary>使能与参数</summary>
+      <div class="actions wrap"><button data-axis-action="enable">使能</button><button data-axis-action="disable">失能</button><button data-axis-action="alarm">清报警</button></div>
+      <div class="inputs"><label>参数 ID<input name="param" type="number" min="1" max="8" value="1"></label><label>线缆值<input name="value" type="number" value="600"></label></div>
+      <div class="actions"><button data-axis-action="get_motion">读取</button><button data-axis-action="set_motion">写入</button><label class="inline"><input name="save" type="checkbox">EEPROM</label></div>
+    </details>
+  </article>
+</template>
+</body>
+</html>
